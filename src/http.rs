@@ -1,4 +1,3 @@
-//! Contains code pertaining to unFTPs HTTP service it exposes, including prometheus metrics.
 use crate::metrics;
 
 use http_body_util::combinators::UnsyncBoxBody;
@@ -15,7 +14,6 @@ const PATH_METRICS: &str = "/metrics";
 // starts an HTTP server and exports Prometheus metrics.
 pub async fn start(
     bind_addr: &str,
-    ftp_addr: SocketAddr,
     mut shutdown: tokio::sync::broadcast::Receiver<()>,
     done: tokio::sync::mpsc::Sender<()>,
 ) -> Result<(), String> {
@@ -48,7 +46,7 @@ pub async fn start(
                 let stream = hyper_util::rt::TokioIo::new(stream);
 
                 let conn = http_server.serve_connection_with_upgrades(stream, service_fn(move |req: Request<Incoming>| async move {
-                    let handler = HttpHandler { ftp_addr };
+                    let handler = HttpHandler { };
                     handler.router(req).await
                 }));
 
@@ -75,7 +73,7 @@ pub async fn start(
 }
 
 struct HttpHandler {
-    pub ftp_addr: SocketAddr,
+    // pub ftp_addr: SocketAddr,
 }
 
 impl HttpHandler {
